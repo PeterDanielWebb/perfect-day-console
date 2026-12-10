@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>PERFECT DAY // MOBILE LOG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #04060a; --panel:#0a0f16; --line:#113140; --cyan:#00fff2;
+    --text:#bfe9ff; --muted:#4c6a78; --danger:#ff2d55;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+  html,body{
+    margin:0; padding:0; min-height:100%;
+    background: radial-gradient(ellipse at 50% -10%, #0c1622 0%, #04060a 55%, #020305 100%);
+    color: var(--text); font-family:'Share Tech Mono', monospace;
+  }
+  .topbar{
+    position: sticky; top:0; z-index:10;
+    background: linear-gradient(180deg, rgba(0,255,242,0.08), rgba(0,0,0,0));
+    border-bottom:1px solid var(--line); padding:16px 18px;
+  }
+  .title{
+    font-family:'Orbitron',sans-serif; font-weight:900; font-size:17px;
+    letter-spacing:2px; color: var(--cyan); text-shadow:0 0 8px rgba(0,255,242,0.6);
+  }
+  .date{ font-size:11px; color: var(--muted); letter-spacing:1.5px; margin-top:4px; }
+
+  .wrap{ padding:16px; padding-bottom:110px; max-width:640px; margin:0 auto; }
+
+  .setup-toggle{
+    display:block; width:100%; background:#081018; border:1px solid var(--line); color: var(--muted);
+    font-family:'Orbitron',sans-serif; font-size:11px; font-weight:700; letter-spacing:1.5px;
+    padding:12px 0; border-radius:6px; margin-bottom:16px;
+  }
+  .setup-panel{
+    background: var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:14px; margin-bottom:18px;
+  }
+  .setup-panel .hint{ font-size:11px; color: var(--muted); line-height:1.6; margin-bottom:10px; }
+  .setup-panel textarea{
+    width:100%; min-height:90px; background:#050a10; border:1px solid var(--line);
+    border-radius:6px; color: var(--text); font-family:'Share Tech Mono', monospace;
+    font-size:13px; padding:10px; margin-bottom:10px; resize:vertical;
+  }
+  .setup-panel textarea:focus{ outline:none; border-color: var(--cyan); }
+
+  button.primary{
+    width:100%; background: var(--cyan); color:#04060a; border:none;
+    font-family:'Orbitron',sans-serif; font-weight:700; font-size:13px; letter-spacing:1px;
+    padding:13px 0; border-radius:6px;
+  }
+
+  .empty-state{
+    text-align:center; color: var(--muted); padding:50px 20px; font-size:13px; line-height:1.8;
+  }
+
+  .mission-card{
+    background: var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; margin-bottom:12px; transition: border-color .2s, box-shadow .2s;
+  }
+  .mission-card.met{ border-color: var(--cyan); box-shadow:0 0 10px rgba(0,255,242,0.18); }
+  .mission-head{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:4px; }
+  .mission-name{ font-family:'Orbitron',sans-serif; font-weight:700; font-size:14px; letter-spacing:1px; }
+  .mission-ratio{ font-size:13px; color: var(--cyan); font-weight:700; white-space:nowrap; }
+  .mission-card.met .mission-ratio{ color:#39ff14; }
+  .mission-hover{ font-size:11px; color: var(--muted); margin-bottom:10px; line-height:1.4; }
+  .mission-bar-track{ height:6px; background:#050a10; border-radius:3px; overflow:hidden; margin-bottom:12px; }
+  .mission-bar-fill{ height:100%; background: var(--cyan); transition: width .2s; }
+  .mission-card.met .mission-bar-fill{ background:#39ff14; }
+  .mission-controls{ display:flex; gap:8px; }
+  .mission-controls button{
+    flex:1; background:#081018; border:1px solid var(--cyan); color: var(--cyan);
+    font-family:'Orbitron',sans-serif; font-weight:700; font-size:14px; padding:13px 0;
+    border-radius:6px;
+  }
+  .mission-controls button:active{ background: var(--cyan); color:#04060a; }
+  .mission-controls button.minus{ flex:0.55; border-color: var(--danger); color: var(--danger); }
+  .mission-controls button.minus:active{ background: var(--danger); color:#04060a; }
+
+  .bottom-bar{
+    position: fixed; bottom:0; left:0; right:0; z-index:10;
+    background:#070b12; border-top:1px solid var(--line);
+    padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    display:flex; gap:10px;
+  }
+  .bottom-bar button{
+    flex:1; padding:15px 0; border-radius:8px; font-family:'Orbitron',sans-serif;
+    font-weight:700; letter-spacing:1px; font-size:12px;
+  }
+  #exportBtn{ background: var(--cyan); color:#04060a; border:none; }
+  #clearBtn{ background:#081018; border:1px solid var(--danger); color: var(--danger); }
+
+  .modal-overlay{
+    position:fixed; inset:0; background: rgba(2,3,5,0.85); display:flex;
+    align-items:center; justify-content:center; padding:20px; z-index:50;
+  }
+  .modal-overlay[hidden]{ display:none; }
+  .modal-box{
+    background: var(--panel); border:1px solid var(--cyan); border-radius:10px;
+    padding:18px; max-width:480px; width:100%; box-shadow:0 0 30px rgba(0,255,242,0.15);
+  }
+  .modal-box h3{
+    font-family:'Orbitron',sans-serif; font-weight:700; font-size:13px; letter-spacing:1px;
+    color: var(--cyan); margin:0 0 12px;
+  }
+  .modal-box textarea{
+    width:100%; min-height:110px; background:#050a10; border:1px solid var(--line);
+    border-radius:6px; color: var(--text); font-family:'Share Tech Mono', monospace;
+    font-size:12px; padding:10px; resize:vertical;
+  }
+  .modal-status{ font-size:11px; color: var(--muted); margin:10px 0; line-height:1.5; }
+  .modal-actions{ display:flex; flex-direction:column; gap:10px; }
+  .modal-actions .row{ display:flex; gap:10px; }
+  .modal-actions button{
+    flex:1; padding:13px 0; border-radius:6px; font-family:'Orbitron',sans-serif;
+    font-weight:700; font-size:12px; letter-spacing:0.5px;
+  }
+  #exportCopyAgainBtn{ background:#081018; border:1px solid var(--cyan); color: var(--cyan); }
+  #exportKeepBtn{ background:#081018; border:1px solid var(--line); color: var(--muted); }
+  #exportDoneBtn{ background: var(--cyan); border:none; color:#04060a; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="title">⚡ PERFECT DAY — MOBILE LOG</div>
+  <div class="date" id="dateLabel"></div>
+</div>
+
+<div class="wrap">
+  <button class="setup-toggle" id="setupToggleBtn">⚙ MISSION LIST SETUP</button>
+  <div class="setup-panel" id="setupPanel" hidden>
+    <div class="hint">
+      PASTE THE CODE FROM YOUR DESKTOP APP'S STATS PAGE (⌬ PHONE SYNC → COPY MISSION LIST FOR PHONE)
+      TO LOAD OR REFRESH YOUR MISSION LIST. QUOTAS UPDATE TO MATCH; ANYTHING YOU'VE ALREADY LOGGED
+      TODAY FOR A MATCHING MISSION IS KEPT.
+    </div>
+    <textarea id="loadListBox" placeholder="PASTE DESKTOP CODE HERE..."></textarea>
+    <button class="primary" id="loadListBtn">LOAD MISSION LIST</button>
+    <div class="hint" id="setupStatus"></div>
+  </div>
+
+  <div id="missionsArea"></div>
+</div>
+
+<div class="bottom-bar">
+  <button id="exportBtn">⇧ EXPORT LOG FOR DESKTOP</button>
+  <button id="clearBtn">↺ CLEAR</button>
+</div>
+
+<div class="modal-overlay" id="exportModal" hidden>
+  <div class="modal-box">
+    <h3>PASTE THIS INTO THE DESKTOP APP</h3>
+    <textarea id="exportCodeBox" readonly></textarea>
+    <div class="modal-status" id="exportStatus"></div>
+    <div class="modal-actions">
+      <button id="exportCopyAgainBtn">⧉ COPY AGAIN</button>
+      <div class="row">
+        <button id="exportKeepBtn">KEEP LOGGING</button>
+        <button id="exportDoneBtn">✓ SYNCED — CLEAR LOG</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // this page's own, phone-local save — entirely separate from the desktop app's data
+  const STORE_KEY = "pdcMobileMissions_v1";
+
+  function todayStr(){
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  }
+
+  function load(){
+    let data;
+    try{ data = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); }
+    catch(err){ data = null; }
+    if(!data || typeof data !== "object") data = {};
+    if(!Array.isArray(data.missions)) data.missions = [];
+    if(!data.counts || typeof data.counts !== "object") data.counts = {};
+    if(data.date !== todayStr()){
+      // a new day — the mission list stays, but today's tally starts fresh
+      data.date = todayStr();
+      data.counts = {};
+    }
+    return data;
+  }
+
+  let state = load();
+  function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+  async function copyToClipboard(text){
+    try{ await navigator.clipboard.writeText(text); return true; }
+    catch(err){
+      try{
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      }catch(err2){ return false; }
+    }
+  }
+
+  function renderDateLabel(){
+    document.getElementById("dateLabel").textContent = state.date;
+  }
+
+  const missionsArea = document.getElementById("missionsArea");
+
+  function renderMissions(){
+    if(state.missions.length === 0){
+      missionsArea.innerHTML = `<div class="empty-state">NO MISSION LIST LOADED YET.<br>OPEN "⚙ MISSION LIST SETUP" ABOVE AND PASTE THE CODE FROM YOUR DESKTOP APP.</div>`;
+      return;
+    }
+    missionsArea.innerHTML = state.missions.map(m => {
+      const count = state.counts[m.id] || 0;
+      const pct = Math.min(100, (count / m.quota) * 100);
+      const met = count >= m.quota;
+      return `
+        <div class="mission-card${met ? " met" : ""}" data-id="${escapeHtml(m.id)}">
+          <div class="mission-head">
+            <div class="mission-name">${escapeHtml(m.label)}</div>
+            <div class="mission-ratio">${count}/${m.quota}</div>
+          </div>
+          ${m.hover ? `<div class="mission-hover">${escapeHtml(m.hover)}</div>` : ""}
+          <div class="mission-bar-track"><div class="mission-bar-fill" style="width:${pct}%;"></div></div>
+          <div class="mission-controls">
+            <button class="minus" data-delta="-1">−1</button>
+            <button data-delta="1">+1</button>
+            <button data-delta="10">+10</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  missionsArea.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-delta]");
+    if(!btn) return;
+    const card = btn.closest(".mission-card");
+    const id = card.dataset.id;
+    const delta = parseInt(btn.dataset.delta, 10);
+    state.counts[id] = Math.max(0, (state.counts[id] || 0) + delta);
+    save();
+    renderMissions();
+  });
+
+  document.getElementById("setupToggleBtn").addEventListener("click", () => {
+    const panel = document.getElementById("setupPanel");
+    panel.hidden = !panel.hidden;
+  });
+
+  document.getElementById("loadListBtn").addEventListener("click", () => {
+    const box = document.getElementById("loadListBox");
+    const statusEl = document.getElementById("setupStatus");
+    const raw = box.value.trim();
+    if(!raw){ statusEl.textContent = "PASTE THE CODE FROM YOUR DESKTOP APP FIRST."; return; }
+    let data;
+    try{ data = JSON.parse(raw); }
+    catch(err){ statusEl.textContent = "COULDN'T READ THAT CODE — MAKE SURE YOU COPIED THE WHOLE THING."; return; }
+    if(!data || data.type !== "pdc-mission-defs" || !Array.isArray(data.missions)){
+      statusEl.textContent = "THAT DOESN'T LOOK LIKE A MISSION LIST CODE FROM THE DESKTOP APP.";
+      return;
+    }
+    const cleaned = data.missions
+      .filter(m => m && typeof m.id === "string" && typeof m.label === "string")
+      .map(m => ({
+        id: m.id,
+        label: m.label,
+        quota: (typeof m.quota === "number" && m.quota > 0) ? m.quota : 1,
+        hover: typeof m.hover === "string" ? m.hover : "",
+      }));
+    state.missions = cleaned;
+    const validIds = new Set(cleaned.map(m => m.id));
+    Object.keys(state.counts).forEach(id => { if(!validIds.has(id)) delete state.counts[id]; });
+    save();
+    box.value = "";
+    statusEl.textContent = `LOADED ${cleaned.length} MISSION${cleaned.length === 1 ? "" : "S"}.`;
+    renderMissions();
+    if(cleaned.length > 0) document.getElementById("setupPanel").hidden = true;
+  });
+
+  function buildExportPayload(){
+    const counts = {};
+    Object.entries(state.counts).forEach(([id, n]) => { if(n > 0) counts[id] = n; });
+    return { text: JSON.stringify({ type: "pdc-mission-log", v: 1, date: state.date, counts }), hasAny: Object.keys(counts).length > 0 };
+  }
+
+  document.getElementById("exportBtn").addEventListener("click", async () => {
+    const { text, hasAny } = buildExportPayload();
+    const box = document.getElementById("exportCodeBox");
+    box.value = text;
+    document.getElementById("exportModal").hidden = false;
+    box.focus();
+    box.select();
+    const statusEl = document.getElementById("exportStatus");
+    if(!hasAny){
+      statusEl.textContent = "NOTHING LOGGED YET TODAY — BUT HERE'S THE CODE ANYWAY.";
+      return;
+    }
+    const ok = await copyToClipboard(text);
+    statusEl.textContent = ok
+      ? "✓ COPIED TO YOUR CLIPBOARD — PASTE IT INTO THE DESKTOP APP."
+      : "COULDN'T AUTO-COPY — THE TEXT ABOVE IS SELECTED, SO JUST COPY IT MANUALLY.";
+  });
+
+  document.getElementById("exportCopyAgainBtn").addEventListener("click", async () => {
+    const box = document.getElementById("exportCodeBox");
+    box.focus();
+    box.select();
+    const ok = await copyToClipboard(box.value);
+    document.getElementById("exportStatus").textContent = ok ? "✓ COPIED AGAIN." : "SELECT THE TEXT ABOVE AND COPY IT MANUALLY.";
+  });
+
+  document.getElementById("exportKeepBtn").addEventListener("click", () => {
+    document.getElementById("exportModal").hidden = true;
+  });
+
+  document.getElementById("exportDoneBtn").addEventListener("click", () => {
+    state.counts = {};
+    save();
+    renderMissions();
+    document.getElementById("exportModal").hidden = true;
+  });
+
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    if(Object.keys(state.counts).length === 0) return;
+    if(!confirm("Clear everything logged today? This can't be undone.")) return;
+    state.counts = {};
+    save();
+    renderMissions();
+  });
+
+  renderDateLabel();
+  renderMissions();
+  if(state.missions.length === 0) document.getElementById("setupPanel").hidden = false;
+})();
+</script>
+</body>
+</html>
