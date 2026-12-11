@@ -137,7 +137,7 @@
     <div class="hint">
       PASTE THE CODE FROM YOUR DESKTOP APP'S STATS PAGE (⌬ PHONE SYNC → COPY MISSION LIST FOR PHONE)
       TO LOAD OR REFRESH YOUR MISSION LIST. QUOTAS UPDATE TO MATCH; ANYTHING YOU'VE ALREADY LOGGED
-      TODAY FOR A MATCHING MISSION IS KEPT.
+      FOR A MATCHING MISSION IS KEPT.
     </div>
     <textarea id="loadListBox" placeholder="PASTE DESKTOP CODE HERE..."></textarea>
     <button class="primary" id="loadListBtn">LOAD MISSION LIST</button>
@@ -183,6 +183,9 @@
     return String(str).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   }
 
+  // tallies never reset on their own — they pile up across as many days as you like, and only
+  // clear when you explicitly clear them (normally right after syncing them into the desktop app,
+  // which always applies them to ITS current day regardless of when they were actually logged here)
   function load(){
     let data;
     try{ data = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); }
@@ -190,11 +193,6 @@
     if(!data || typeof data !== "object") data = {};
     if(!Array.isArray(data.missions)) data.missions = [];
     if(!data.counts || typeof data.counts !== "object") data.counts = {};
-    if(data.date !== todayStr()){
-      // a new day — the mission list stays, but today's tally starts fresh
-      data.date = todayStr();
-      data.counts = {};
-    }
     return data;
   }
 
@@ -220,7 +218,7 @@
   }
 
   function renderDateLabel(){
-    document.getElementById("dateLabel").textContent = state.date;
+    document.getElementById("dateLabel").textContent = todayStr();
   }
 
   const missionsArea = document.getElementById("missionsArea");
@@ -301,7 +299,9 @@
   function buildExportPayload(){
     const counts = {};
     Object.entries(state.counts).forEach(([id, n]) => { if(n > 0) counts[id] = n; });
-    return { text: JSON.stringify({ type: "pdc-mission-log", v: 1, date: state.date, counts }), hasAny: Object.keys(counts).length > 0 };
+    // no date is sent — these tallies may span several days, and the desktop app always applies
+    // them to whatever day it is there, not whenever they were actually logged here
+    return { text: JSON.stringify({ type: "pdc-mission-log", v: 1, counts }), hasAny: Object.keys(counts).length > 0 };
   }
 
   document.getElementById("exportBtn").addEventListener("click", async () => {
@@ -313,7 +313,7 @@
     box.select();
     const statusEl = document.getElementById("exportStatus");
     if(!hasAny){
-      statusEl.textContent = "NOTHING LOGGED YET TODAY — BUT HERE'S THE CODE ANYWAY.";
+      statusEl.textContent = "NOTHING LOGGED YET — BUT HERE'S THE CODE ANYWAY.";
       return;
     }
     const ok = await copyToClipboard(text);
@@ -343,7 +343,7 @@
 
   document.getElementById("clearBtn").addEventListener("click", () => {
     if(Object.keys(state.counts).length === 0) return;
-    if(!confirm("Clear everything logged today? This can't be undone.")) return;
+    if(!confirm("Clear everything logged so far? This can't be undone.")) return;
     state.counts = {};
     save();
     renderMissions();
